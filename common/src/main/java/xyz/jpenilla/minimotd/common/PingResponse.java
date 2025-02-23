@@ -23,12 +23,15 @@
  */
 package xyz.jpenilla.minimotd.common;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.function.Consumer;
 import java.util.function.IntConsumer;
 import net.kyori.adventure.text.Component;
 import org.checkerframework.checker.nullness.qual.NonNull;
 import org.checkerframework.checker.nullness.qual.Nullable;
 import org.checkerframework.framework.qual.DefaultQualifier;
+import org.jetbrains.annotations.NotNull;
 
 import static java.util.Objects.requireNonNull;
 
@@ -39,19 +42,22 @@ public final class PingResponse<I> {
   private final PlayerCount playerCount;
   private final boolean hidePlayerCount;
   private final boolean disablePlayerListHover;
+  private final List<String> hover;
 
   private PingResponse(
     final @Nullable I icon,
     final @Nullable Component motd,
     final PlayerCount playerCount,
     final boolean hidePlayerCount,
-    final boolean disablePlayerListHover
+    final boolean disablePlayerListHover,
+    final List<String> hover
   ) {
     this.icon = icon;
     this.motd = motd;
     this.playerCount = playerCount;
     this.hidePlayerCount = hidePlayerCount;
     this.disablePlayerListHover = disablePlayerListHover;
+    this.hover = hover;
   }
 
   public @Nullable I icon() {
@@ -72,6 +78,10 @@ public final class PingResponse<I> {
 
   public @Nullable Component motd() {
     return this.motd;
+  }
+
+  public @NotNull List<String> hover() {
+    return this.hover;
   }
 
   /**
@@ -104,7 +114,8 @@ public final class PingResponse<I> {
       this.icon,
       this.playerCount,
       this.hidePlayerCount,
-      this.disablePlayerListHover
+      this.disablePlayerListHover,
+      this.hover
     );
   }
 
@@ -150,6 +161,8 @@ public final class PingResponse<I> {
 
     Builder<I> disablePlayerListHover(boolean disablePlayerListHover);
 
+    Builder<I> hover(List<String> hover);
+
     PingResponse<I> build();
   }
 
@@ -159,6 +172,7 @@ public final class PingResponse<I> {
     private @Nullable PlayerCount playerCount;
     private boolean hidePlayerCount = false;
     private boolean disablePlayerListHover = false;
+    private List<String> hover = new ArrayList<>();
 
     private BuilderImpl() {
     }
@@ -168,13 +182,15 @@ public final class PingResponse<I> {
       final @Nullable I icon,
       final @Nullable PlayerCount playerCount,
       final boolean hidePlayerCount,
-      final boolean disablePlayerListHover
+      final boolean disablePlayerListHover,
+      final List<String> hover
     ) {
       this.motd = motd;
       this.icon = icon;
       this.playerCount = playerCount;
       this.hidePlayerCount = hidePlayerCount;
       this.disablePlayerListHover = disablePlayerListHover;
+      this.hover = hover;
     }
 
     @Override
@@ -207,6 +223,11 @@ public final class PingResponse<I> {
       return this;
     }
 
+    public Builder<I> hover(final List<String> hover) {
+      this.hover = hover;
+      return this;
+    }
+
     @Override
     public PingResponse<I> build() {
       requireNonNull(this.playerCount, "playerCount");
@@ -215,7 +236,8 @@ public final class PingResponse<I> {
         this.motd,
         this.playerCount,
         this.hidePlayerCount,
-        this.disablePlayerListHover
+        this.disablePlayerListHover,
+        this.hover
       );
     }
   }

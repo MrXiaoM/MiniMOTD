@@ -76,6 +76,8 @@ public final class MOTDConfig {
 
     private String line2 = "MiniMessage <gradient:blue:red>Gradients";
 
+    private List<String> hover = new ArrayList<>();
+
     @Comment("Set the icon to use with this MOTD\n"
       + "  Either use 'random' to randomly choose an icon, or use the name\n"
       + "  of a file in the icons folder (excluding the '.png' extension)\n"
@@ -94,6 +96,9 @@ public final class MOTDConfig {
       return this.icon;
     }
 
+    public @NonNull List<String> hover() {
+      return this.hover;
+    }
   }
 
   @ConfigSerializable

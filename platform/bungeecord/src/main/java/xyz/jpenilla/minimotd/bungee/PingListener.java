@@ -23,6 +23,9 @@
  */
 package xyz.jpenilla.minimotd.bungee;
 
+import java.util.ArrayList;
+import java.util.List;
+import java.util.UUID;
 import net.kyori.adventure.text.serializer.bungeecord.BungeeComponentSerializer;
 import net.md_5.bungee.api.Favicon;
 import net.md_5.bungee.api.ServerPing;
@@ -60,7 +63,11 @@ public final class PingListener implements Listener {
     } else {
       mini.playerCount().applyCount(players::setOnline, players::setMax);
       if (mini.disablePlayerListHover()) {
-        players.setSample(new ServerPing.PlayerInfo[]{});
+        final List<ServerPing.PlayerInfo> sample = new ArrayList<>();
+        for (final String s : mini.hover()) {
+          sample.add(new ServerPing.PlayerInfo(s, UUID.randomUUID()));
+        }
+        players.setSample(sample.toArray(new ServerPing.PlayerInfo[0]));
       }
     }
 

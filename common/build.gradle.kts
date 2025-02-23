@@ -14,6 +14,7 @@ dependencies {
   api(platform(libs.adventureBom))
   api(libs.adventureApi)
   api(libs.adventureTextSerializerPlain)
+  api(libs.adventureTextSerializerLegacy)
   api(libs.adventureTextSerializerGson) {
     exclude("com.google.code.gson", "gson")
   }

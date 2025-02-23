@@ -24,11 +24,14 @@
 package xyz.jpenilla.minimotd.common;
 
 import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.concurrent.ThreadLocalRandom;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.minimessage.MiniMessage;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 import net.kyori.adventure.text.minimessage.tag.resolver.TagResolver;
+import net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer;
 import org.checkerframework.checker.nullness.qual.NonNull;
 import org.checkerframework.checker.nullness.qual.Nullable;
 import org.checkerframework.framework.qual.DefaultQualifier;
@@ -96,6 +99,12 @@ public final class MiniMOTD<I> {
         parse(motdConfig.line2(), count)
       );
       response.motd(motd);
+      final List<String> hover = new ArrayList<>();
+      for (final String s : motdConfig.hover()) {
+        final Component component = parse(s, count);
+        hover.add(LegacyComponentSerializer.legacySection().serialize(component));
+      }
+      response.hover(hover);
       iconString = motdConfig.icon();
     }
 

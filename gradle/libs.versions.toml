@@ -34,6 +34,7 @@ neoforge = "21.4.47-beta"
 adventureBom = { group = "net.kyori", name = "adventure-bom", version.ref = "adventure" }
 adventureApi = { group = "net.kyori", name = "adventure-api" }
 adventureTextSerializerPlain = { group = "net.kyori", name = "adventure-text-serializer-plain" }
+adventureTextSerializerLegacy = { group = "net.kyori", name = "adventure-text-serializer-legacy" }
 adventureTextSerializerGson = { group = "net.kyori", name = "adventure-text-serializer-gson" }
 adventurePlatformBungeecord = { group = "net.kyori", name = "adventure-platform-bungeecord", version.ref = "adventurePlatform" }
 adventurePlatformBukkit = { group = "net.kyori", name = "adventure-platform-bukkit", version.ref = "adventurePlatform" }
