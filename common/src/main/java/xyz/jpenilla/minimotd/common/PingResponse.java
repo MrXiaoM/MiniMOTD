@@ -78,7 +78,7 @@ public final class PingResponse<I> {
     return this.motd;
   }
 
-  public @NotNull List<String> hover() {
+  public List<String> hover() {
     return this.hover;
   }
 
