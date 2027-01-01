@@ -24,6 +24,7 @@
 package xyz.jpenilla.minimotd.bukkit;
 
 import io.papermc.lib.PaperLib;
+import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
@@ -37,12 +38,19 @@ import xyz.jpenilla.minimotd.common.config.MOTDConfig;
 public final class PingListener implements Listener {
   private final MiniMOTD<CachedServerIcon> miniMOTD;
   private final LegacyComponentSerializer unusualHexSerializer = LegacyComponentSerializer.builder().hexColors().useUnusualXRepeatedCharacterHexFormat().build();
+  private boolean supportComponent = false;
 
   PingListener(final @NonNull MiniMOTD<CachedServerIcon> miniMOTD) {
     this.miniMOTD = miniMOTD;
+    try {
+      ServerListPingEvent.class.getDeclaredMethod("motd", Component.class);
+      this.supportComponent = true;
+    } catch (final Throwable ignored) {
+    }
   }
 
   @EventHandler
+  @SuppressWarnings("deprecation")
   public void handlePing(final @NonNull ServerListPingEvent event) {
     final MOTDConfig cfg = this.miniMOTD.configManager().mainConfig();
 
@@ -50,6 +58,10 @@ public final class PingListener implements Listener {
 
     event.setMaxPlayers(response.playerCount().maxPlayers());
     response.motd(motd -> {
+      if (this.supportComponent) {
+        event.motd(motd);
+        return;
+      }
       if (PaperLib.getMinecraftVersion() > 15) {
         event.setMotd(this.unusualHexSerializer.serialize(motd));
       } else {

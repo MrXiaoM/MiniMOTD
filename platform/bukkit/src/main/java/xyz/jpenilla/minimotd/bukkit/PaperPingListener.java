@@ -28,9 +28,11 @@ import io.papermc.lib.PaperLib;
 import java.lang.reflect.InvocationTargetException;
 import java.lang.reflect.Method;
 import java.util.List;
+import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
+import org.bukkit.event.server.ServerListPingEvent;
 import org.bukkit.util.CachedServerIcon;
 import org.jspecify.annotations.NonNull;
 import xyz.jpenilla.minimotd.common.Constants;
@@ -53,12 +55,19 @@ public final class PaperPingListener implements Listener {
 
   private final LegacyComponentSerializer unusualHexSerializer = LegacyComponentSerializer.builder().hexColors().useUnusualXRepeatedCharacterHexFormat().build();
   private final MiniMOTD<CachedServerIcon> miniMOTD;
+  private boolean supportComponent = false;
 
   PaperPingListener(final @NonNull MiniMOTD<CachedServerIcon> miniMOTD) {
     this.miniMOTD = miniMOTD;
+    try {
+      ServerListPingEvent.class.getDeclaredMethod("motd", Component.class);
+      this.supportComponent = true;
+    } catch (final Throwable ignored) {
+    }
   }
 
   @EventHandler
+  @SuppressWarnings("deprecation")
   public void handlePing(final @NonNull PaperServerListPingEvent event) {
     final MOTDConfig cfg = this.miniMOTD.configManager().resolveConfig(event.getClient().getVirtualHost());
 
@@ -66,6 +75,10 @@ public final class PaperPingListener implements Listener {
 
     response.playerCount().applyCount(event::setNumPlayers, event::setMaxPlayers);
     response.motd(motd -> {
+      if (this.supportComponent) {
+        event.motd(motd);
+        return;
+      }
       if (event.getClient().getProtocolVersion() < Constants.MINECRAFT_1_16_PROTOCOL_VERSION || PaperLib.getMinecraftVersion() < 16) {
         event.setMotd(LegacyComponentSerializer.legacySection().serialize(motd));
       } else {
