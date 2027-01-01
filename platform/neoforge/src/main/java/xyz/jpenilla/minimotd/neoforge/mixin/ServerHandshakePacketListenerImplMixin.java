@@ -1,7 +1,7 @@
 /*
  * This file is part of MiniMOTD, licensed under the MIT License.
  *
- * Copyright (c) 2020-2024 Jason Penilla
+ * Copyright (c) 2020-2025 Jason Penilla
  *
  * Permission is hereby granted, free of charge, to any person obtaining a copy
  * of this software and associated documentation files (the "Software"), to deal
@@ -23,6 +23,7 @@
  */
 package xyz.jpenilla.minimotd.neoforge.mixin;
 
+import java.net.InetSocketAddress;
 import net.minecraft.network.Connection;
 import net.minecraft.network.protocol.handshake.ClientIntentionPacket;
 import net.minecraft.server.network.ServerHandshakePacketListenerImpl;
@@ -40,6 +41,8 @@ abstract class ServerHandshakePacketListenerImplMixin {
 
   @Inject(method = "handleIntention", at = @At("HEAD"))
   public void injectHandleIntention(final ClientIntentionPacket packet, final CallbackInfo ci) {
-    ((ConnectionAccess) this.connection).protocolVersion(packet.protocolVersion());
+    final ConnectionAccess access = (ConnectionAccess) this.connection;
+    access.protocolVersion(packet.protocolVersion());
+    access.virtualHost(InetSocketAddress.createUnresolved(packet.hostName(), packet.port()));
   }
 }

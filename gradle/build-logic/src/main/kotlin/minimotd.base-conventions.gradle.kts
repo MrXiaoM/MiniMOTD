@@ -11,36 +11,36 @@ version = (version as String)
 
 indra {
   javaVersions {
-    minimumToolchain(17)
-    target(8)
+    target(17)
+    minimumToolchain(25)
+    testWith(17, 21, 25)
   }
   github(Constants.GITHUB_USER, Constants.GITHUB_REPO)
   mitLicense()
 }
 
+java.disableAutoTargetJvm()
+
 repositories {
   mavenCentral {
     mavenContent { releasesOnly() }
   }
-  maven("https://oss.sonatype.org/content/repositories/snapshots/") {
-    mavenContent { snapshotsOnly() }
+  maven("https://repo.jpenilla.xyz/snapshots/") {
+    mavenContent {
+      snapshotsOnly()
+      includeGroup("xyz.jpenilla")
+    }
   }
-  maven("https://s01.oss.sonatype.org/content/repositories/snapshots/") {
+  maven("https://central.sonatype.com/repository/maven-snapshots/") {
     mavenContent { snapshotsOnly() }
   }
   maven("https://repo.papermc.io/repository/maven-public/")
   maven("https://repo.spongepowered.org/repository/maven-public/")
-  maven("https://repo.jpenilla.xyz/snapshots/") {
-    mavenContent { snapshotsOnly() }
-  }
 }
 
 dependencies {
-  testImplementation(libs.jupiterEngine)
-  // TODO: work around archloom issue?
-  if (project.name != "minimotd-neoforge" && project.name != "minimotd-fabric") {
-    testRuntimeOnly("org.junit.platform:junit-platform-launcher")
-  }
+  testImplementation(libs.junitJupiter)
+  testRuntimeOnly("org.junit.platform:junit-platform-launcher")
 }
 
 tasks {

@@ -1,7 +1,7 @@
 /*
  * This file is part of MiniMOTD, licensed under the MIT License.
  *
- * Copyright (c) 2020-2024 Jason Penilla
+ * Copyright (c) 2020-2025 Jason Penilla
  *
  * Permission is hereby granted, free of charge, to any person obtaining a copy
  * of this software and associated documentation files (the "Software"), to deal
@@ -34,8 +34,8 @@ import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
-import org.checkerframework.checker.nullness.qual.NonNull;
-import org.checkerframework.checker.nullness.qual.Nullable;
+import org.jspecify.annotations.NonNull;
+import org.jspecify.annotations.Nullable;
 import org.spongepowered.configurate.ConfigurateException;
 import xyz.jpenilla.minimotd.common.MiniMOTD;
 import xyz.jpenilla.minimotd.common.util.Pair;
@@ -64,7 +64,8 @@ public final class ConfigManager {
     this.pluginSettingsLoader = new ConfigLoader<>(
       PluginSettings.class,
       this.miniMOTD.dataDirectory().resolve("plugin_settings.conf"),
-      options -> options.header("MiniMOTD Plugin Configuration")
+      options -> options.header("MiniMOTD Plugin Configuration"),
+      PluginSettings::migrate
     );
   }
 
@@ -141,9 +142,9 @@ public final class ConfigManager {
     if (address == null) {
       return this.mainConfig();
     }
-    final String configString = this.pluginSettings().proxySettings().findConfigStringForHost(address.getHostString(), address.getPort());
+    final String configString = this.pluginSettings().virtualHostSettings().findConfigStringForHost(address.getHostString(), address.getPort());
 
-    if (this.pluginSettings().proxySettings().virtualHostTestMode()) {
+    if (this.pluginSettings().virtualHostSettings().virtualHostTestMode()) {
       this.miniMOTD.platform().logger().info("[virtual-host-debug] Virtual Host: '{}:{}', Selected Config: '{}'", address.getHostString(), address.getPort(), configString == null ? "default" : configString);
     }
 

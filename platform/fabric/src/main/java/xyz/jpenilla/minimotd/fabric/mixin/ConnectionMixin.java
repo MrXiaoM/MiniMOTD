@@ -1,7 +1,7 @@
 /*
  * This file is part of MiniMOTD, licensed under the MIT License.
  *
- * Copyright (c) 2020-2024 Jason Penilla
+ * Copyright (c) 2020-2025 Jason Penilla
  *
  * Permission is hereby granted, free of charge, to any person obtaining a copy
  * of this software and associated documentation files (the "Software"), to deal
@@ -23,7 +23,9 @@
  */
 package xyz.jpenilla.minimotd.fabric.mixin;
 
+import java.net.InetSocketAddress;
 import net.minecraft.network.Connection;
+import org.jspecify.annotations.Nullable;
 import org.spongepowered.asm.mixin.Implements;
 import org.spongepowered.asm.mixin.Interface;
 import org.spongepowered.asm.mixin.Mixin;
@@ -35,6 +37,7 @@ import xyz.jpenilla.minimotd.fabric.access.ConnectionAccess;
 @Implements({@Interface(iface = ConnectionAccess.class, prefix = "miniMOTD$")})
 abstract class ConnectionMixin {
   private int miniMOTD$protocolVersion = -1;
+  private @Nullable InetSocketAddress miniMOTD$virtualHost;
 
   public void miniMOTD$protocolVersion(final int protocolVersion) {
     this.miniMOTD$protocolVersion = protocolVersion;
@@ -42,5 +45,13 @@ abstract class ConnectionMixin {
 
   public int miniMOTD$protocolVersion() {
     return this.miniMOTD$protocolVersion;
+  }
+
+  public void miniMOTD$virtualHost(final InetSocketAddress virtualHost) {
+    this.miniMOTD$virtualHost = virtualHost;
+  }
+
+  public @Nullable InetSocketAddress miniMOTD$virtualHost() {
+    return this.miniMOTD$virtualHost;
   }
 }

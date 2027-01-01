@@ -1,7 +1,7 @@
 /*
  * This file is part of MiniMOTD, licensed under the MIT License.
  *
- * Copyright (c) 2020-2024 Jason Penilla
+ * Copyright (c) 2020-2025 Jason Penilla
  *
  * Permission is hereby granted, free of charge, to any person obtaining a copy
  * of this software and associated documentation files (the "Software"), to deal
@@ -26,32 +26,33 @@ package xyz.jpenilla.minimotd.common.config;
 import java.util.LinkedHashMap;
 import java.util.Locale;
 import java.util.Map;
-import org.checkerframework.checker.nullness.qual.MonotonicNonNull;
-import org.checkerframework.checker.nullness.qual.NonNull;
-import org.checkerframework.checker.nullness.qual.Nullable;
+import java.util.Objects;
+import org.jspecify.annotations.NonNull;
+import org.jspecify.annotations.Nullable;
+import org.spongepowered.configurate.ConfigurationNode;
 import org.spongepowered.configurate.objectmapping.ConfigSerializable;
 import org.spongepowered.configurate.objectmapping.meta.Comment;
 
 @ConfigSerializable
 public final class PluginSettings {
 
-  @Comment("Do you want the plugin to check for updates on GitHub at launch?\n"
-    + "https://github.com/jpenilla/MiniMOTD")
+  @Comment("Do you want the plugin to check for updates on Modrinth at launch?\n"
+    + "https://modrinth.com/plugin/minimotd")
   private boolean updateChecker = true;
 
-  @Comment("Settings only applicable when running the plugin on a proxy (Velocity or Waterfall/Bungeecord)")
-  private ProxySettings proxySettings = new ProxySettings();
+  @Comment("Settings for virtual hosts. Supported on all platforms except Spigot (Paper is supported)")
+  private VirtualHostSettings virtualHostSettings = new VirtualHostSettings();
 
   @ConfigSerializable
-  public static final class ProxySettings {
+  public static final class VirtualHostSettings {
 
-    public ProxySettings() {
+    public VirtualHostSettings() {
       this.virtualHostConfigs.put("minigames.example.com:25565", "default");
       this.virtualHostConfigs.put("survival.example.com:25565", "survival");
       this.virtualHostConfigs.put("skyblock.example.com:25565", "skyblock");
     }
 
-    public ProxySettings(final Map<String, String> virtualHostConfigs) {
+    public VirtualHostSettings(final Map<String, String> virtualHostConfigs) {
       this.virtualHostConfigs.putAll(virtualHostConfigs);
     }
 
@@ -63,7 +64,7 @@ public final class PluginSettings {
       + "checked in the order they are declared if there are no exact matches.")
     private final Map<String, String> virtualHostConfigs = new LinkedHashMap<>();
 
-    private transient @MonotonicNonNull Map<String[], String> splitVirtualHostConfigs;
+    private transient @Nullable Map<String[], String> splitVirtualHostConfigs;
 
     @Comment("Set whether to enable virtual host testing mode.\n"
       + "When enabled, MiniMOTD will print virtual host debug info to the console on each server ping.")
@@ -74,7 +75,8 @@ public final class PluginSettings {
     }
 
     public @Nullable String findConfigStringForHost(@NonNull String host, final int port) {
-      host = processTcpShieldHostname(host).toLowerCase(Locale.ENGLISH) + ':' + port;
+      Objects.requireNonNull(this.splitVirtualHostConfigs, "processVirtualHosts must be called first");
+      host = stripTrailingDot(processTcpShieldHostname(stripForgeMarker(host))).toLowerCase(Locale.ENGLISH) + ':' + port;
 
       final @Nullable String exactMatch = this.virtualHostConfigs.get(host);
       if (exactMatch != null) {
@@ -105,6 +107,17 @@ public final class PluginSettings {
       return null;
     }
 
+    private static String stripForgeMarker(final String hostname) {
+      // Forge clients append a null-separated marker, i.e. <actual hostname>\0FML3\0
+      final int separator = hostname.indexOf('\0');
+      return separator == -1 ? hostname : hostname.substring(0, separator);
+    }
+
+    private static String stripTrailingDot(final String hostname) {
+      // Present when the client connected using an SRV record
+      return hostname.endsWith(".") ? hostname.substring(0, hostname.length() - 1) : hostname;
+    }
+
     private static String processTcpShieldHostname(final String hostname) {
       if (hostname.contains("///")) {
         final String[] split = hostname.split("///");
@@ -131,8 +144,17 @@ public final class PluginSettings {
     }
   }
 
-  public @NonNull ProxySettings proxySettings() {
-    return this.proxySettings;
+  public @NonNull VirtualHostSettings virtualHostSettings() {
+    return this.virtualHostSettings;
+  }
+
+  static void migrate(final @NonNull ConfigurationNode node) {
+    // proxy-settings was renamed to virtual-host-settings in 2.4.0
+    final ConfigurationNode oldSettings = node.node("proxy-settings");
+    final ConfigurationNode newSettings = node.node("virtual-host-settings");
+    if (!oldSettings.virtual() && newSettings.virtual()) {
+      newSettings.from(oldSettings);
+    }
   }
 
   public boolean updateChecker() {
@@ -141,6 +163,6 @@ public final class PluginSettings {
 
   @PostProcessor
   private void processVirtualHosts() {
-    this.proxySettings.processVirtualHosts();
+    this.virtualHostSettings.processVirtualHosts();
   }
 }

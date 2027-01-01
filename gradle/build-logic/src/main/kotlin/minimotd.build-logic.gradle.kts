@@ -14,16 +14,18 @@ hangarPublish.publications.register("plugin") {
   apiKey.set(providers.environmentVariable("HANGAR_UPLOAD_KEY"))
   platforms {
     paper {
-      jar.set(jar("bukkit"))
-      val vers = bukkitVersions.toMutableList()
-      vers -= "1.8.8"
-      vers -= "1.8.9"
-      vers += "1.8"
-      platformVersions.addAll(vers)
+      jar.set(jar("paper"))
+      platformVersions = paperVersions
+      dependencies.hangar("MiniPlaceholders") {
+        required = false
+      }
     }
     velocity {
       jar.set(jar("velocity"))
-      platformVersions.addAll("3.4")
+      platformVersions.addAll("4.4.0", "4.4.1")
+      dependencies.hangar("MiniPlaceholders") {
+        required = false
+      }
     }
     waterfall {
       jar.set(jar("bungeecord"))

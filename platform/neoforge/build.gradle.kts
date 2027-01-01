@@ -1,3 +1,5 @@
+import me.modmuss50.mpp.platforms.modrinth.ModrinthEnvironment
+
 plugins {
   id("net.neoforged.moddev")
   id("minimotd.platform-conventions")
@@ -19,17 +21,17 @@ dependencies {
   })
 
   implementation(libs.adventurePlatformNeoforge)
-  jarJar(libs.adventurePlatformNeoforge)
 }
 
 indra {
   javaVersions {
-    target(21)
+    target(25)
   }
 }
 
 tasks {
   shadowJar {
+    archiveFileName.set("${project.name}-mc$minecraftVersion-${project.version}.jar")
     configurations = listOf(shade)
     commonConfiguration()
     commonRelocation("io.leangen.geantyref")
@@ -47,18 +49,14 @@ tasks {
   }
 }
 
-val productionJar = tasks.register<Zip>("productionJar") {
-  archiveFileName = "${project.name}-mc$minecraftVersion-${project.version}.jar"
-  destinationDirectory = layout.buildDirectory.dir("libs")
-  from(zipTree(tasks.shadowJar.flatMap { it.archiveFile }))
-  from(tasks.jarJar.flatMap { it.outputDirectory })
-}
-
 miniMOTDPlatform {
-  jarTask.set(productionJar)
+  jarTask.set(tasks.shadowJar)
 }
 
 publishMods.modrinth {
+  environment = ModrinthEnvironment.DEDICATED_SERVER_ONLY
   modLoaders.add("neoforge")
-  minecraftVersions.addAll(minecraftVersion)
+  minecraftVersions.addAll("26.4", "26.4.1")
+  requires("adventure-platform-mod")
+  optional("miniplaceholders")
 }

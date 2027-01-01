@@ -1,7 +1,7 @@
 /*
  * This file is part of MiniMOTD, licensed under the MIT License.
  *
- * Copyright (c) 2020-2024 Jason Penilla
+ * Copyright (c) 2020-2025 Jason Penilla
  *
  * Permission is hereby granted, free of charge, to any person obtaining a copy
  * of this software and associated documentation files (the "Software"), to deal
@@ -35,19 +35,21 @@ import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.loader.api.FabricLoader;
 import net.kyori.adventure.platform.modcommon.MinecraftServerAudiences;
+import net.minecraft.SharedConstants;
+import net.minecraft.commands.CommandPermissionLevels;
 import net.minecraft.commands.CommandSourceStack;
+import net.minecraft.commands.Commands;
 import net.minecraft.network.protocol.status.ServerStatus;
 import net.minecraft.server.MinecraftServer;
-import org.checkerframework.checker.nullness.qual.NonNull;
+import org.jspecify.annotations.NonNull;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import xyz.jpenilla.minimotd.common.CommandHandler;
 import xyz.jpenilla.minimotd.common.MiniMOTD;
 import xyz.jpenilla.minimotd.common.MiniMOTDPlatform;
-import xyz.jpenilla.minimotd.common.util.UpdateChecker;
+import xyz.jpenilla.minimotd.common.updatechecker.UpdateChecker;
+import xyz.jpenilla.minimotd.common.util.BrigadierUtil;
 import xyz.jpenilla.minimotd.fabric.access.ServerStatusFaviconAccess;
-
-import static net.minecraft.commands.Commands.literal;
 
 public final class MiniMOTDFabric implements ModInitializer, MiniMOTDPlatform<ServerStatus.Favicon> {
   private static MiniMOTDFabric instance = null;
@@ -72,6 +74,7 @@ public final class MiniMOTDFabric implements ModInitializer, MiniMOTDPlatform<Se
 
   @Override
   public void onInitialize() {
+    this.miniMOTD.configManager().loadExtraConfigs();
     this.registerCommand();
     ServerLifecycleEvents.SERVER_STARTING.register(minecraftServer -> {
       this.server = minecraftServer;
@@ -79,7 +82,7 @@ public final class MiniMOTDFabric implements ModInitializer, MiniMOTDPlatform<Se
     });
     ServerLifecycleEvents.SERVER_STARTED.register(minecraftServer -> {
       if (this.miniMOTD.configManager().pluginSettings().updateChecker()) {
-        CompletableFuture.runAsync(() -> new UpdateChecker().checkVersion().forEach(this.logger()::info));
+        CompletableFuture.runAsync(() -> new UpdateChecker(this.logger(), "fabric", SharedConstants.getCurrentVersion().name()).checkVersion());
       }
     });
     ServerLifecycleEvents.SERVER_STOPPED.register($ -> {
@@ -104,13 +107,12 @@ public final class MiniMOTDFabric implements ModInitializer, MiniMOTDPlatform<Se
       }
     }
 
-    final CommandHandler handler = new CommandHandler(this.miniMOTD);
     CommandRegistrationCallback.EVENT.register((dispatcher, commandBuildContext, commandSelection) -> dispatcher.register(
-      literal("minimotd")
-        .requires(source -> source.hasPermission(4))
-        .then(literal("reload").executes(new WrappingExecutor(handler::reload)))
-        .then(literal("about").executes(new WrappingExecutor(handler::about)))
-        .then(literal("help").executes(new WrappingExecutor(handler::help)))
+      BrigadierUtil.buildTree(
+        new CommandHandler(this.miniMOTD),
+        sourceStack -> this.audiences().audience(sourceStack),
+        Commands.hasPermission(CommandPermissionLevels.LEVEL_ADMINS)
+      )
     ));
   }
 
@@ -146,5 +148,10 @@ public final class MiniMOTDFabric implements ModInitializer, MiniMOTDPlatform<Se
     final ServerStatus.Favicon favicon = new ServerStatus.Favicon(out.toByteArray());
     ((ServerStatusFaviconAccess) (Object) favicon).cacheEncodedIcon();
     return favicon;
+  }
+
+  @Override
+  public void onReload() {
+    this.miniMOTD.configManager().loadExtraConfigs();
   }
 }
